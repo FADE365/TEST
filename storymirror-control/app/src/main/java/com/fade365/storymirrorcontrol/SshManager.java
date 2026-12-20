@@ -163,51 +163,7 @@ final class SshManager {
                 "if [ -n \"$C\" ] && [ -x \"$C\" ]; then PY=\"$C\"; break; fi; done; fi; " +
                 "test -x \"$PY\"; " +
                 "export SM_SESSION='/var/lib/tg-story-mirror/stories_session.session'; " +
-                "\"$PY\" - <<'PY'\\n" +
-                "import asyncio, os, sqlite3, tempfile\\n" +
-                "from telethon import TelegramClient\\n" +
-                "from telethon.tl.types import User\\n" +
-                "from telethon.tl.functions.contacts import GetContactsRequest\\n" +
-                "def clean(v):\\n" +
-                "    return str(v or '').replace('\\t', ' ').replace('\\r', ' ').replace('\\n', ' ').strip()\\n" +
-                "async def main():\\n" +
-                "    src = os.environ['SM_SESSION']\\n" +
-                "    fd, tmp = tempfile.mkstemp(prefix='storymirror-source-', suffix='.session', dir='/tmp')\\n" +
-                "    os.close(fd)\\n" +
-                "    try:\\n" +
-                "        s = sqlite3.connect('file:' + src + '?mode=ro', uri=True)\\n" +
-                "        d = sqlite3.connect(tmp)\\n" +
-                "        s.backup(d); d.close(); s.close()\\n" +
-                "        base = tmp[:-8] if tmp.endswith('.session') else tmp\\n" +
-                "        c = TelegramClient(base, int(os.environ['TG_API_ID']), os.environ['TG_API_HASH'])\\n" +
-                "        await c.connect()\\n" +
-                "        if not await c.is_user_authorized():\\n" +
-                "            raise RuntimeError('Telegram session is not authorized')\\n" +
-                "        users = {}\\n" +
-                "        async for dialog in c.iter_dialogs():\\n" +
-                "            e = dialog.entity\\n" +
-                "            if isinstance(e, User) and not getattr(e, 'bot', False):\\n" +
-                "                users[e.id] = e\\n" +
-                "        try:\\n" +
-                "            contacts = await c(GetContactsRequest(hash=0))\\n" +
-                "            for e in contacts.users:\\n" +
-                "                if isinstance(e, User) and not getattr(e, 'bot', False): users[e.id] = e\\n" +
-                "        except Exception:\\n" +
-                "            pass\\n" +
-                "        rows = []\\n" +
-                "        for e in users.values():\\n" +
-                "            username = clean(getattr(e, 'username', None))\\n" +
-                "            name = clean(' '.join(x for x in [getattr(e, 'first_name', None), getattr(e, 'last_name', None)] if x))\\n" +
-                "            rows.append((name.lower(), e.id, username, name))\\n" +
-                "        for _, uid, username, name in sorted(rows)[:300]:\\n" +
-                "            print(f'{uid}\\t{username}\\t{name}')\\n" +
-                "        await c.disconnect()\\n" +
-                "    finally:\\n" +
-                "        for p in (tmp, tmp + '-journal', tmp + '-wal', tmp + '-shm'):\\n" +
-                "            try: os.remove(p)\\n" +
-                "            except FileNotFoundError: pass\\n" +
-                "asyncio.run(main())\\n" +
-                "PY";
+                "printf '%s' 'aW1wb3J0IGFzeW5jaW8sIG9zLCBzcWxpdGUzLCB0ZW1wZmlsZQpmcm9tIHRlbGV0aG9uIGltcG9ydCBUZWxlZ3JhbUNsaWVudApmcm9tIHRlbGV0aG9uLnRsLnR5cGVzIGltcG9ydCBVc2VyCmZyb20gdGVsZXRob24udGwuZnVuY3Rpb25zLmNvbnRhY3RzIGltcG9ydCBHZXRDb250YWN0c1JlcXVlc3QKCmRlZiBjbGVhbih2KToKICAgIHJldHVybiBzdHIodiBvciAnJykucmVwbGFjZSgnXHQnLCcgJykucmVwbGFjZSgnXHInLCcgJykucmVwbGFjZSgnXG4nLCcgJykuc3RyaXAoKQoKYXN5bmMgZGVmIG1haW4oKToKICAgIHNyYyA9IG9zLmVudmlyb25bJ1NNX1NFU1NJT04nXQogICAgZmQsIHRtcCA9IHRlbXBmaWxlLm1rc3RlbXAocHJlZml4PSdzdG9yeW1pcnJvci1zb3VyY2UtJywgc3VmZml4PScuc2Vzc2lvbicsIGRpcj0nL3RtcCcpCiAgICBvcy5jbG9zZShmZCkKICAgIHRyeToKICAgICAgICBzID0gc3FsaXRlMy5jb25uZWN0KCdmaWxlOicgKyBzcmMgKyAnP21vZGU9cm8nLCB1cmk9VHJ1ZSkKICAgICAgICBkID0gc3FsaXRlMy5jb25uZWN0KHRtcCkKICAgICAgICBzLmJhY2t1cChkKQogICAgICAgIGQuY2xvc2UoKQogICAgICAgIHMuY2xvc2UoKQogICAgICAgIGJhc2UgPSB0bXBbOi04XSBpZiB0bXAuZW5kc3dpdGgoJy5zZXNzaW9uJykgZWxzZSB0bXAKICAgICAgICBjID0gVGVsZWdyYW1DbGllbnQoYmFzZSwgaW50KG9zLmVudmlyb25bJ1RHX0FQSV9JRCddKSwgb3MuZW52aXJvblsnVEdfQVBJX0hBU0gnXSkKICAgICAgICBhd2FpdCBjLmNvbm5lY3QoKQogICAgICAgIGlmIG5vdCBhd2FpdCBjLmlzX3VzZXJfYXV0aG9yaXplZCgpOgogICAgICAgICAgICByYWlzZSBSdW50aW1lRXJyb3IoJ1RlbGVncmFtIHNlc3Npb24gaXMgbm90IGF1dGhvcml6ZWQnKQogICAgICAgIHVzZXJzID0ge30KICAgICAgICBhc3luYyBmb3IgZGlhbG9nIGluIGMuaXRlcl9kaWFsb2dzKCk6CiAgICAgICAgICAgIGUgPSBkaWFsb2cuZW50aXR5CiAgICAgICAgICAgIGlmIGlzaW5zdGFuY2UoZSwgVXNlcikgYW5kIG5vdCBnZXRhdHRyKGUsICdib3QnLCBGYWxzZSk6CiAgICAgICAgICAgICAgICB1c2Vyc1tlLmlkXSA9IGUKICAgICAgICB0cnk6CiAgICAgICAgICAgIGNvbnRhY3RzID0gYXdhaXQgYyhHZXRDb250YWN0c1JlcXVlc3QoaGFzaD0wKSkKICAgICAgICAgICAgZm9yIGUgaW4gY29udGFjdHMudXNlcnM6CiAgICAgICAgICAgICAgICBpZiBpc2luc3RhbmNlKGUsIFVzZXIpIGFuZCBub3QgZ2V0YXR0cihlLCAnYm90JywgRmFsc2UpOgogICAgICAgICAgICAgICAgICAgIHVzZXJzW2UuaWRdID0gZQogICAgICAgIGV4Y2VwdCBFeGNlcHRpb246CiAgICAgICAgICAgIHBhc3MKICAgICAgICByb3dzID0gW10KICAgICAgICBmb3IgZSBpbiB1c2Vycy52YWx1ZXMoKToKICAgICAgICAgICAgdXNlcm5hbWUgPSBjbGVhbihnZXRhdHRyKGUsICd1c2VybmFtZScsIE5vbmUpKQogICAgICAgICAgICBuYW1lID0gY2xlYW4oJyAnLmpvaW4oeCBmb3IgeCBpbiBbZ2V0YXR0cihlLCdmaXJzdF9uYW1lJyxOb25lKSwgZ2V0YXR0cihlLCdsYXN0X25hbWUnLE5vbmUpXSBpZiB4KSkKICAgICAgICAgICAgcm93cy5hcHBlbmQoKG5hbWUubG93ZXIoKSwgZS5pZCwgdXNlcm5hbWUsIG5hbWUpKQogICAgICAgIGZvciBfLCB1aWQsIHVzZXJuYW1lLCBuYW1lIGluIHNvcnRlZChyb3dzKVs6MzAwXToKICAgICAgICAgICAgcHJpbnQoZid7dWlkfVx0e3VzZXJuYW1lfVx0e25hbWV9JykKICAgICAgICBhd2FpdCBjLmRpc2Nvbm5lY3QoKQogICAgZmluYWxseToKICAgICAgICBmb3IgcCBpbiAodG1wLCB0bXArJy1qb3VybmFsJywgdG1wKyctd2FsJywgdG1wKyctc2htJyk6CiAgICAgICAgICAgIHRyeTogb3MucmVtb3ZlKHApCiAgICAgICAgICAgIGV4Y2VwdCBGaWxlTm90Rm91bmRFcnJvcjogcGFzcwoKYXN5bmNpby5ydW4obWFpbigpKQo=' | base64 -d | \"$PY\"";
     }
 
     String setSourceCommand(String source) {
