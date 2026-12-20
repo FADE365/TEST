@@ -32,7 +32,6 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity {
     private static final int PICK_SESSION = 7001;
-    private static final Pattern SOURCE_USERNAME = Pattern.compile("^@?[A-Za-z0-9_]{3,64}$");
     private static final Pattern SOURCE_ID = Pattern.compile("^-?[0-9]{1,20}$");
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -104,13 +103,13 @@ public class MainActivity extends AppCompatActivity {
         section(root, "MIRROR SOURCE");
         root.addView(text("Telegram-пользователь, чьи истории зеркалируются. Меняет TG_SOURCE в /etc/tg-story-mirror.env.", 11, false));
         currentSource = text("current source: —", 13, true); root.addView(currentSource);
-        sourceInput = input("@username или Telegram user ID", false); root.addView(sourceInput);
+        sourceInput = input("Telegram user ID", false); root.addView(sourceInput);
         root.addView(button("CHOOSE FROM TELEGRAM", v -> chooseSourceFromTelegram()), match());
         LinearLayout sourceButtons = row();
         sourceButtons.addView(button("LOAD CURRENT", v -> refreshSource(true)), weight());
         sourceButtons.addView(button("APPLY + RESTART", v -> confirmSourceChange()), weight());
         root.addView(sourceButtons);
-        root.addView(text("Примеры: @username или 123456789. Перед изменением env создаётся backup.", 11, false));
+        root.addView(text("Используется числовой Telegram user ID. Перед изменением env создаётся backup.", 11, false));
 
         section(root, "LOGS");
         LinearLayout logButtons = row();
@@ -242,7 +241,7 @@ public class MainActivity extends AppCompatActivity {
                     String id = parts.length > 0 ? parts[0].trim() : "";
                     String username = parts.length > 1 ? parts[1].trim() : "";
                     String name = parts.length > 2 ? parts[2].trim() : "";
-                    values[i] = username.isEmpty() ? id : "@" + username;
+                    values[i] = id;
                     String meta = username.isEmpty() ? "ID " + id : "@" + username + "  •  ID " + id;
                     labels[i] = (name.isEmpty() ? values[i] : name) + "\\n" + meta;
                 }
@@ -264,7 +263,7 @@ public class MainActivity extends AppCompatActivity {
         if (!requireConnection()) return;
         String source = sourceInput.getText().toString().trim();
         if (!isValidSource(source)) {
-            toast("Укажи @username или числовой Telegram user ID");
+            toast("Укажи числовой Telegram user ID");
             return;
         }
 
@@ -278,7 +277,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean isValidSource(String source) {
-        return SOURCE_USERNAME.matcher(source).matches() || SOURCE_ID.matcher(source).matches();
+        return SOURCE_ID.matcher(source).matches();
     }
 
     private void changeSource(String source) {
